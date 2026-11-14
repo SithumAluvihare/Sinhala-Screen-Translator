@@ -1,0 +1,45 @@
+<Window x:Class="SinhalaTranslator.SelectionOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select text to translate"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" ShowActivated="True"
+        Background="Black" Cursor="Cross" UseLayoutRounding="True">
+    <Grid x:Name="Root">
+        <!-- The frozen screenshot, stretched exactly over the screen -->
+        <Image x:Name="Snapshot" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+
+        <!-- Dark veil with a clear hole where the user is selecting -->
+        <Path x:Name="Veil" Fill="#8C000000" IsHitTestVisible="False" />
+
+        <Canvas IsHitTestVisible="False">
+            <Rectangle x:Name="SelectionBorder" Visibility="Collapsed"
+                       Stroke="{StaticResource SelectionBrush}" StrokeThickness="2" StrokeDashArray="4 3" />
+
+            <Border x:Name="SizeLabel" Visibility="Collapsed" Background="#E61F1A17" CornerRadius="6" Padding="8,3">
+                <TextBlock Foreground="White" FontFamily="{StaticResource UiFont}" FontSize="11.5" FontWeight="Medium"
+                           Text="Release to translate" />
+            </Border>
+
+            <Border x:Name="Hint" Background="#F5FFFFFF" CornerRadius="20" Padding="16,10">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.3" />
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource BrandBadge}" Width="24" Height="24" CornerRadius="6">
+                        <TextBlock Text="සි" Foreground="White" FontFamily="{StaticResource SinhalaFont}" FontSize="12"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Margin="12,0,12,0" VerticalAlignment="Center" FontFamily="{StaticResource UiFont}" FontSize="13.5"
+                               FontWeight="Medium" Foreground="{StaticResource InkBrush}"
+                               Text="Drag a box around the English text" />
+                    <Border Style="{StaticResource KeyCap}">
+                        <TextBlock Text="Esc" FontSize="11" FontWeight="Medium" Foreground="{StaticResource FaintInkBrush}" />
+                    </Border>
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource FaintInkBrush}"
+                               Text="to cancel" />
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>

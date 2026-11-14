@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- The Windows 10 2004 (19041) target gives access to the built-in OCR API (Windows.Media.Ocr). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms is used only for the tray icon, monitor work areas and screen capture. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>SinhalaTranslator</RootNamespace>
+    <AssemblyName>SinhalaTranslator</AssemblyName>
+    <Product>Sinhala Screen Translator</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- WPF and WinForms both define Point, Size, Application and more; keep WinForms names fully qualified. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <!-- WPF projects leave these two out of the implicit usings, unlike console projects. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

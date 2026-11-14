@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy – Sinhala Screen Translator</title>
+  <meta name="description" content="How Sinhala Screen Translator handles your data.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.png" alt="">Sinhala Screen Translator</a>
+    <nav><a href="./">Home</a></nav>
+  </div>
+</header>
+
+<main class="doc">
+<h1>Privacy Policy for Sinhala Screen Translator</h1>
+<p><em>Last updated: 12 November 2026</em></p>
+<p>Sinhala Screen Translator is a Windows app that reads English text you select on your screen and shows it in Sinhala. This page explains what happens to your data.</p>
+<h2>The short version</h2>
+<ul>
+<li>The app has no accounts, no ads and no analytics. The developer receives nothing from your PC.</li>
+<li>The English text you select is sent to Google's Gemini service, using your own Gemini API key, to be translated.</li>
+<li>Screenshots never leave your PC.</li>
+</ul>
+<h2>What the app handles</h2>
+<p><strong>Screen contents.</strong> When you press the shortcut, the app takes a picture of your screen so you can drag a box over it. Windows' built-in text recognition reads the text inside the box on your PC. The picture is kept in memory only and is discarded when the translation popup opens. It is never saved or sent anywhere.</p>
+<p><strong>The selected text.</strong> The recognised English text is sent over an encrypted connection (HTTPS) to Google's Gemini API (<code>generativelanguage.googleapis.com</code>) so that it can be translated or explained. It is sent with your own API key, under your own Google account. Google's handling of that text is covered by the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. On Gemini's free tier, Google may use submitted text to improve its products, so do not translate confidential or personal documents with a free key.</p>
+<p><strong>Your Gemini API key.</strong> The key is stored on your PC only, encrypted with Windows Data Protection so that only your Windows account can read it. It is sent only to Google, as part of each translation request.</p>
+<p><strong>Settings and recent translations.</strong> Your settings (chosen shortcut, model, options) are stored in a file on your PC. The last few translations are kept in memory so that repeating a selection is instant; they are erased when the app closes.</p>
+<h2>What the app does not do</h2>
+<ul>
+<li>It does not collect, store or send any information to the developer.</li>
+<li>It does not use cookies, advertising or tracking.</li>
+<li>It does not read your screen except at the moment you press the shortcut or click the tray icon.</li>
+</ul>
+<h2>Children</h2>
+<p>The app is intended for students. It collects no personal information from anyone. Creating a Gemini API key requires a Google account, which is subject to Google's own age requirements.</p>
+<h2>Removing your data</h2>
+<p>Uninstalling the app removes its settings and the stored key. You can delete or disable your API key at any time in <a href="https://aistudio.google.com/apikey">Google AI Studio</a>.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be published at this address with a new date.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <strong>sithumaluvihare21@gmail.com</strong></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Sithum Aluvihare</span>
+    <span><a href="./">Home</a> · <a href="https://github.com/SithumAluvihare/Sinhala-Screen-Translator">Source code</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
