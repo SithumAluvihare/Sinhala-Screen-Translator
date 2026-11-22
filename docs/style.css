@@ -143,6 +143,8 @@ kbd {
 }
 .setup h3 { margin: 4px 0 4px; font-size: 17px; }
 .setup p { margin: 0; color: var(--quiet); }
+.store-badge { display: inline-block; margin-top: 12px; }
+.store-badge img { display: block; height: auto; }
 
 details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
 summary { cursor: pointer; font-weight: 600; }

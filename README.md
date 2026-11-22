@@ -1,6 +1,6 @@
 # Sinhala Screen Translator
 
-**Website:** https://sithumaluvihare.github.io/Sinhala-Screen-Translator/
+**Get it:** [Microsoft Store](https://apps.microsoft.com/detail/9NN5N1CMMW77) · **Website:** https://sithumaluvihare.github.io/Sinhala-Screen-Translator/
 
 Press **Ctrl+Shift+T**, drag a box around any English text on screen (a PDF paragraph, a web page, a scanned page), and the Sinhala translation streams into a small popup beside it.
 
