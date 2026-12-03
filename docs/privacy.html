@@ -19,29 +19,33 @@
 
 <main class="doc">
 <h1>Privacy Policy for Sinhala Screen Translator</h1>
-<p><em>Last updated: 12 November 2026</em></p>
-<p>Sinhala Screen Translator is a Windows app that reads English text you select on your screen and shows it in Sinhala. This page explains what happens to your data.</p>
+<p><em>Last updated: 3 December 2026</em></p>
+<p>Sinhala Screen Translator is a Windows app with two features: it reads English text you select on your screen and shows it in Sinhala, and it listens to English speech (your computer's sound or your microphone) and speaks it back in Sinhala. This page explains what happens to your data.</p>
 <h2>The short version</h2>
 <ul>
 <li>The app has no accounts, no ads and no analytics. The developer receives nothing from your PC.</li>
-<li>The English text you select is sent to Google's Gemini service, using your own Gemini API key, to be translated.</li>
+<li>The English text you select, and the sound you choose to translate with Sinhala voice, are sent to Google's Gemini service, using your own Gemini API key.</li>
 <li>Screenshots never leave your PC.</li>
+<li>Nothing is recorded unless you start Sinhala voice yourself, and recording stops when you press Stop.</li>
 </ul>
 <h2>What the app handles</h2>
-<p><strong>Screen contents.</strong> When you press the shortcut, the app takes a picture of your screen so you can drag a box over it. Windows' built-in text recognition reads the text inside the box on your PC. The picture is kept in memory only and is discarded when the translation popup opens. It is never saved or sent anywhere.</p>
-<p><strong>The selected text.</strong> The recognised English text is sent over an encrypted connection (HTTPS) to Google's Gemini API (<code>generativelanguage.googleapis.com</code>) so that it can be translated or explained. It is sent with your own API key, under your own Google account. Google's handling of that text is covered by the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. On Gemini's free tier, Google may use submitted text to improve its products, so do not translate confidential or personal documents with a free key.</p>
-<p><strong>Your Gemini API key.</strong> The key is stored on your PC only, encrypted with Windows Data Protection so that only your Windows account can read it. It is sent only to Google, as part of each translation request.</p>
-<p><strong>Settings and recent translations.</strong> Your settings (chosen shortcut, model, options) are stored in a file on your PC. The last few translations are kept in memory so that repeating a selection is instant; they are erased when the app closes.</p>
+<p><strong>Screen contents.</strong> When you press the shortcut or choose to translate a region, the app takes a picture of your screen so you can drag a box over it. Windows' built-in text recognition reads the text inside the box on your PC. The picture is kept in memory only and is discarded when the translation popup opens. It is never saved or sent anywhere.</p>
+<p><strong>The selected text.</strong> The recognised English text is sent over an encrypted connection (HTTPS) to Google's Gemini API (<code>generativelanguage.googleapis.com</code>) so that it can be translated or explained. It is sent with your own API key, under your own Google account.</p>
+<p><strong>Sound, for Sinhala voice.</strong> Only while Sinhala voice is running, the app records either the sound your computer is playing (for example a video or an online class) or your microphone, whichever you choose. The sound is streamed over an encrypted connection to Google's Gemini Live API, which returns the Sinhala speech and a written transcript. The sound is not saved on your PC. Recording stops when you press Stop, close the app, or an error stops the connection.</p>
+<p><strong>Google's handling.</strong> Google's handling of the text and sound you send is covered by the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. On Gemini's free tier, Google may use what you submit to improve its products, so do not translate confidential or personal material with a free key.</p>
+<p><strong>Your Gemini API keys.</strong> Your key, and the optional separate key for Sinhala voice, are stored on your PC only, encrypted with Windows Data Protection so that only your Windows account can read them. They are sent only to Google, as part of each request.</p>
+<p><strong>Settings, recent translations and transcripts.</strong> Your settings (shortcut, models, options) and the number of translations you made today are stored in a file on your PC. The text of your recent translations and the voice transcript are kept in memory only and are erased when the app closes, unless you choose to copy the transcript or save it as a text file yourself.</p>
 <h2>What the app does not do</h2>
 <ul>
 <li>It does not collect, store or send any information to the developer.</li>
 <li>It does not use cookies, advertising or tracking.</li>
-<li>It does not read your screen except at the moment you press the shortcut or click the tray icon.</li>
+<li>It does not read your screen except when you ask it to translate a region.</li>
+<li>It does not record sound except while Sinhala voice is running.</li>
 </ul>
 <h2>Children</h2>
 <p>The app is intended for students. It collects no personal information from anyone. Creating a Gemini API key requires a Google account, which is subject to Google's own age requirements.</p>
 <h2>Removing your data</h2>
-<p>Uninstalling the app removes its settings and the stored key. You can delete or disable your API key at any time in <a href="https://aistudio.google.com/apikey">Google AI Studio</a>.</p>
+<p>Uninstalling the app removes its settings and the stored keys. You can delete or disable your API keys at any time in <a href="https://aistudio.google.com/apikey">Google AI Studio</a>.</p>
 <h2>Changes</h2>
 <p>If this policy changes, the new version will be published at this address with a new date.</p>
 <h2>Contact</h2>

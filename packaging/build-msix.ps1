@@ -1,7 +1,7 @@
 # Builds the Microsoft Store package (.msix) for Sinhala Screen Translator.
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
-#   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Version 1.0.1
+#   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Version 2.0.1
 #   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Install    (try it on this PC; needs Developer Mode)
 #
 # The package is left unsigned on purpose: the Microsoft Store signs it when you upload it.
@@ -9,7 +9,7 @@
 
 param(
     # Three numbers. The Store requires the fourth part of the version to be 0, so it is added for you.
-    [string]$Version = '1.0.0',
+    [string]$Version = '2.0.0',
     # Register the package folder on this PC so you can try the packaged app before uploading.
     [switch]$Install
 )

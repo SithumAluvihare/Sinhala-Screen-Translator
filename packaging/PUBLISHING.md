@@ -29,9 +29,9 @@ Everything the Store needs from this project is prepared. The steps below are th
 powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
 ```
 
-This creates `packaging\out\SinhalaScreenTranslator_1.0.0.0_x64.msix` (about 87 MB; it includes .NET so students need nothing else installed). It is unsigned on purpose: the Store signs it.
+This creates `packaging\out\SinhalaScreenTranslator_2.0.0.0_x64.msix` (about 87 MB; it includes .NET so students need nothing else installed). It is unsigned on purpose: the Store signs it.
 
-For each later update, raise the version: `-Version 1.0.1`, `-Version 1.1.0`, and so on. The Store refuses a version it has already seen.
+For each later update, raise the version: `-Version 2.0.1`, `-Version 2.1.0`, and so on. The Store refuses a version it has already seen.
 
 ### Optional: try the packaged app first
 
@@ -57,7 +57,7 @@ In Partner Center, work down the submission page:
 - **Pricing and availability**: Free. All markets, or at least Sri Lanka.
 - **Properties**: category Education or Productivity. Paste the privacy policy address. Add a support contact.
 - **Age ratings**: answer the questionnaire (no violence, no user-to-user communication, no purchases). The app shares the selected text with a third party (Google), so answer that question accordingly.
-- **Packages**: upload the `.msix` file. Partner Center will note that it uses the restricted `runFullTrust` capability; that is normal for desktop apps.
+- **Packages**: upload the `.msix` file. Partner Center will note that it uses the restricted `runFullTrust` capability; that is normal for desktop apps. From version 2 the package also declares the `microphone` capability for Sinhala voice; Windows asks the student before the app can use the microphone.
 - **Store listing**: text is in [store-listing/listing.md](store-listing/listing.md). Under **Store logos**, upload the poster, box art and tile images from the `store-listing` folder (each file name says which size it is; `make-store-art.ps1` redraws them). Add at least one screenshot.
 - **Notes for certification**: paste the section from `listing.md`. It tells the tester how to get a free key, which avoids a rejection for "app could not be tested".
 
@@ -88,3 +88,17 @@ Click **Submit to the Store**. Certification usually takes one to three working 
 - The tester could not use the app (covered by the certification notes).
 - Listing text or screenshots that mention features the app does not have.
 - Using "Google" or "Gemini" in the app **name** or logo. Mentioning them in the description is fine.
+
+## Publishing an update (for example version 2.0)
+
+1. Build the new package. The version is 2.0.0 by default; raise it for each later update (`-Version 2.0.1`, `-Version 2.1.0`):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
+   ```
+
+2. In Partner Center, open the app and choose **Start update** (or **Update** on the existing submission).
+3. Under **Packages**, remove the old package and upload the new `.msix`.
+4. Under **Store listings**, paste the updated description, features and "What's new in this version" from [store-listing/listing.md](store-listing/listing.md). Add screenshots of the new dashboard and Sinhala voice.
+5. If Partner Center asks again why the app needs `runFullTrust`, mention that it also records computer sound or the microphone, only while Sinhala voice is running.
+6. Paste the updated **Notes for certification** from `listing.md` and submit.

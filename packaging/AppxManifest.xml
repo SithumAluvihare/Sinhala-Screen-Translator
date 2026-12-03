@@ -30,7 +30,7 @@
     <Application Id="App" Executable="SinhalaTranslator.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Sinhala Screen Translator"
-        Description="Drag a box around any English text on screen and read it in Sinhala."
+        Description="Read English text on screen in Sinhala, and hear lectures and videos in Sinhala."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -49,5 +49,7 @@
   <Capabilities>
     <Capability Name="internetClient" />
     <rescap:Capability Name="runFullTrust" />
+    <!-- Sinhala voice can translate what's said into the microphone. Windows asks the student first. -->
+    <DeviceCapability Name="microphone" />
   </Capabilities>
 </Package>

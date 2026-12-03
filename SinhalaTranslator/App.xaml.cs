@@ -1,16 +1,23 @@
 using System.Windows;
 using System.Windows.Input;
 using SinhalaTranslator.Core;
+using SinhalaTranslator.Voice;
 
 namespace SinhalaTranslator;
 
 /// <summary>
-/// Runs in the system tray. The shortcut (Ctrl+Shift+T unless changed, or a click on the tray icon) starts a translation:
-/// freeze the screen, let the user drag a box, read the text with OCR, stream the Sinhala into a popup.
+/// Opens the dashboard and stays in the system tray. Two features:
+/// screen translation (the shortcut freezes the screen, the student drags a box, OCR reads the text and the
+/// Sinhala streams into a popup) and Sinhala voice (computer sound or the microphone, translated live).
 /// </summary>
 public partial class App : Application
 {
+    private const string ShowSignalName = @"Local\SinhalaScreenTranslator.Show";
+
     private Mutex? _singleInstance;
+    private EventWaitHandle? _showSignal;
+    private DashboardWindow? _dashboard;
+    private VoiceController? _voice;
     private HttpClient? _http;
     private GeminiClient? _gemini;
     private AppSettings _settings = new();
@@ -32,11 +39,21 @@ public partial class App : Application
         _singleInstance = new Mutex(true, @"Local\SinhalaScreenTranslator", out var isFirstInstance);
         if (!isFirstInstance)
         {
-            MessageBox.Show("Sinhala Screen Translator is already running. Look for its icon in the system tray.",
-                "Sinhala Screen Translator", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Already running: bring its dashboard to the front instead of starting twice.
+            try
+            {
+                using var signal = EventWaitHandle.OpenExisting(ShowSignalName);
+                signal.Set();
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                MessageBox.Show("Sinhala Screen Translator is already running. Look for its icon in the system tray.",
+                    "Sinhala Screen Translator", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
             Shutdown();
             return;
         }
+        ListenForShowSignal();
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -50,8 +67,22 @@ public partial class App : Application
         _settings = SettingsStore.Load();
         _ocr = new OcrService();
 
+        // If the app closed unexpectedly while YouTube or Zoom were turned down, turn them back up.
+        SoundDucker.RestoreLeftovers();
+        _voice = new VoiceController(Dispatcher);
+        _dashboard = new DashboardWindow(_settings, _voice);
+        _dashboard.TranslateRequested += async (_, _) => await StartTranslationAsync(fromDashboard: true);
+        _dashboard.SettingsRequested += (_, _) => ShowSetup();
+        _dashboard.VoiceRunningChanged += (_, running) => _tray?.SetVoiceRunning(running);
+
         _tray = new TrayIcon();
+        _tray.OpenRequested += (_, _) => _dashboard.ShowAndActivate();
         _tray.TranslateRequested += async (_, _) => await StartTranslationAsync(fromTray: true);
+        _tray.VoiceToggleRequested += async (_, _) =>
+        {
+            if (!_voice.IsRunning) _dashboard.ShowVoice();
+            await _dashboard.ToggleVoiceAsync();
+        };
         _tray.SettingsRequested += (_, _) => ShowSetup();
         _tray.ExitRequested += (_, _) => Shutdown();
 
@@ -60,12 +91,17 @@ public partial class App : Application
         _hotkeyChoice = HotkeyChoice.Find(_settings.Hotkey);
         _hotkeyOk = _hotkey.Register(_hotkeyChoice.Modifiers, _hotkeyChoice.Key);
         _tray.SetHotkey(_hotkeyOk ? _hotkeyChoice.Name : null);
+        _dashboard.SetHotkey(_hotkeyOk ? _hotkeyChoice.Name : null);
+
+        // Started with Windows: stay in the tray. Opened by the student: show the dashboard.
+        var background = StartupManager.WasStartedAtSignIn(e.Args);
+        if (!background || string.IsNullOrEmpty(_settings.ApiKey)) _dashboard.ShowAndActivate();
 
         if (string.IsNullOrEmpty(_settings.ApiKey))
         {
             ShowSetup();
         }
-        else if (_hotkeyOk)
+        else if (background && _hotkeyOk)
         {
             _tray.ShowNotification("Sinhala Screen Translator is running", HowToStart);
         }
@@ -94,16 +130,41 @@ public partial class App : Application
             _settings.Hotkey = choice.Name;
             SettingsStore.Save(_settings);
             _tray?.SetHotkey(choice.Name);
+            _dashboard?.SetHotkey(choice.Name);
             return true;
         }
 
         _hotkeyOk = _hotkey.Register(_hotkeyChoice.Modifiers, _hotkeyChoice.Key);
         _tray?.SetHotkey(_hotkeyOk ? _hotkeyChoice.Name : null);
+        _dashboard?.SetHotkey(_hotkeyOk ? _hotkeyChoice.Name : null);
         return false;
+    }
+
+    /// <summary>A second copy of the app was started: show this one's dashboard.</summary>
+    private void ListenForShowSignal()
+    {
+        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
+        var thread = new Thread(() =>
+        {
+            while (true)
+            {
+                try { _showSignal.WaitOne(); }
+                catch (ObjectDisposedException) { return; }
+                Dispatcher.BeginInvoke(() => _dashboard?.ShowAndActivate());
+            }
+        }) { IsBackground = true, Name = "Show dashboard signal" };
+        thread.Start();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _voice?.Dispose();
+        if (_dashboard is not null)
+        {
+            _dashboard.AllowClose = true;
+            _dashboard.Close();
+        }
+        _showSignal?.Dispose();
         _panel?.Close();
         _hotkey?.Dispose();
         _tray?.Dispose();
@@ -121,10 +182,12 @@ public partial class App : Application
         }
 
         var setup = new SetupWindow(_settings, _gemini!, _hotkeyChoice, TryChangeHotkey);
+        if (_dashboard is { IsVisible: true }) setup.Owner = _dashboard;
         setup.Closed += (_, _) =>
         {
             _setup = null;
-            if (setup.KeyWasValidated)
+            _dashboard?.RefreshKeyStatus();
+            if (setup.KeyWasValidated && _dashboard is not { IsVisible: true })
                 _tray?.ShowNotification("Ready to translate", HowToStart);
         };
         _setup = setup;
@@ -132,7 +195,7 @@ public partial class App : Application
         setup.Activate();
     }
 
-    private async Task StartTranslationAsync(bool fromTray)
+    private async Task StartTranslationAsync(bool fromTray = false, bool fromDashboard = false)
     {
         if (_selecting) return;
         _selecting = true;
@@ -157,8 +220,16 @@ public partial class App : Application
                 return;
             }
 
-            // Let the tray menu fade out so it isn't in the frozen picture.
-            if (fromTray) await Task.Delay(250);
+            // Let the tray menu fade out, or the dashboard minimize, so it isn't in the frozen picture.
+            if (fromDashboard && _dashboard is not null)
+            {
+                _dashboard.WindowState = WindowState.Minimized;
+                await Task.Delay(300);
+            }
+            else if (fromTray)
+            {
+                await Task.Delay(250);
+            }
 
             string english;
             TranslationPanel panel;
@@ -217,6 +288,16 @@ public partial class App : Application
         await ShowResultAsync(panel, Prompts.ModeFor(english));
     }
 
+    /// <summary>Counts a finished result for today and adds it to the dashboard's Recent list.</summary>
+    private void RecordResult(TranslationMode mode, string english, string sinhala)
+    {
+        _settings.RecordResult(mode, DateTime.Now);
+        try { SettingsStore.Save(_settings); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* counts are a nicety */ }
+        _dashboard?.RefreshStats();
+        _dashboard?.AddRecent(mode, english, sinhala);
+    }
+
     /// <summary>Streams the answer for one mode into the popup. Never throws.</summary>
     private async Task ShowResultAsync(TranslationPanel panel, TranslationMode mode)
     {
@@ -231,6 +312,7 @@ public partial class App : Application
         {
             panel.AppendSinhala(cached);
             panel.MarkComplete();
+            RecordResult(mode, english, cached);
             return;
         }
 
@@ -241,6 +323,7 @@ public partial class App : Application
 
             panel.MarkComplete();
             _cache.Add(cacheKey, panel.SinhalaText);
+            RecordResult(mode, english, panel.SinhalaText);
         }
         catch (OperationCanceledException) when (panel.Cancellation.IsCancellationRequested)
         {

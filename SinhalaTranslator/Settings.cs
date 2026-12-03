@@ -23,29 +23,92 @@ public sealed class AppSettings
     /// <summary>Name of the chosen shortcut, for example "Ctrl+Shift+T". Null means the default.</summary>
     public string? Hotkey { get; set; }
 
+    // ---- dashboard
+
+    /// <summary>"translate" or "voice": the mode the dashboard opens on.</summary>
+    public string? LastMode { get; set; }
+
+    /// <summary>The day the counters below belong to (yyyy-MM-dd). Only counts are kept, never the text.</summary>
+    public string? StatsDate { get; set; }
+    public int TranslatedToday { get; set; }
+    public int LookedUpToday { get; set; }
+
+    /// <summary>Counts one finished translation, explanation or word lookup for today.</summary>
+    public void RecordResult(Core.TranslationMode mode, DateTime now)
+    {
+        RolloverStats(now);
+        if (mode == Core.TranslationMode.WordLookup) LookedUpToday++;
+        else TranslatedToday++;
+    }
+
+    /// <summary>Starts the counters from zero on a new day.</summary>
+    public void RolloverStats(DateTime now)
+    {
+        var today = now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        if (StatsDate == today) return;
+        StatsDate = today;
+        TranslatedToday = 0;
+        LookedUpToday = 0;
+    }
+
+    // ---- Sinhala voice
+
+    /// <summary>Live API model for speech translation. Null means the default.</summary>
+    public string? VoiceModel { get; set; }
+
+    /// <summary>"computer" or "microphone".</summary>
+    public string? VoiceSource { get; set; }
+
+    public bool VoiceMuted { get; set; }
+
+    /// <summary>0 to 1. Null means full volume.</summary>
+    public double? VoiceVolume { get; set; }
+
+    /// <summary>How loud other apps play while the Sinhala voice speaks (0.1 to 1). Null means the default.</summary>
+    public double? VoiceDuckLevel { get; set; }
+
     [JsonIgnore]
     public string? ApiKey
     {
-        get
+        get => Decrypt(EncryptedApiKey);
+        set => EncryptedApiKey = Encrypt(value);
+    }
+
+    /// <summary>
+    /// DPAPI-encrypted key used only for Sinhala voice. Optional: Google's newer "AQ." keys don't work for
+    /// live audio yet, so a student can add an older "AIza" key here.
+    /// </summary>
+    public string? EncryptedVoiceKey { get; set; }
+
+    [JsonIgnore]
+    public string? VoiceApiKey
+    {
+        get => Decrypt(EncryptedVoiceKey);
+        set => EncryptedVoiceKey = Encrypt(value);
+    }
+
+    /// <summary>The key Sinhala voice should use: the voice key if there is one, otherwise the main key.</summary>
+    [JsonIgnore]
+    public string? KeyForVoice => VoiceApiKey ?? ApiKey;
+
+    private static string? Decrypt(string? encrypted)
+    {
+        if (string.IsNullOrEmpty(encrypted)) return null;
+        try
         {
-            if (string.IsNullOrEmpty(EncryptedApiKey)) return null;
-            try
-            {
-                var bytes = ProtectedData.Unprotect(Convert.FromBase64String(EncryptedApiKey), Entropy, DataProtectionScope.CurrentUser);
-                return Encoding.UTF8.GetString(bytes);
-            }
-            catch (Exception ex) when (ex is CryptographicException or FormatException)
-            {
-                return null;   // copied from another PC/user, or damaged: ask for the key again
-            }
+            var bytes = ProtectedData.Unprotect(Convert.FromBase64String(encrypted), Entropy, DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(bytes);
         }
-        set
+        catch (Exception ex) when (ex is CryptographicException or FormatException)
         {
-            EncryptedApiKey = string.IsNullOrWhiteSpace(value)
-                ? null
-                : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(value.Trim()), Entropy, DataProtectionScope.CurrentUser));
+            return null;   // copied from another PC/user, or damaged: ask for the key again
         }
     }
+
+    private static string? Encrypt(string? plain) =>
+        string.IsNullOrWhiteSpace(plain)
+            ? null
+            : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(plain.Trim()), Entropy, DataProtectionScope.CurrentUser));
 
     /// <summary>"••••abcd" for showing which key is saved without revealing it.</summary>
     [JsonIgnore]
@@ -54,6 +117,16 @@ public sealed class AppSettings
         get
         {
             var key = ApiKey;
+            return key is null ? null : "••••••••" + (key.Length > 4 ? key[^4..] : key);
+        }
+    }
+
+    [JsonIgnore]
+    public string? MaskedVoiceKey
+    {
+        get
+        {
+            var key = VoiceApiKey;
             return key is null ? null : "••••••••" + (key.Length > 4 ? key[^4..] : key);
         }
     }

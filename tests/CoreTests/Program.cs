@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
 using SinhalaTranslator.Core;
+using SinhalaTranslator.Core.Voice;
 
 var tests = new List<(string Name, Func<Task> Run)>
 {
@@ -52,6 +53,178 @@ var tests = new List<(string Name, Func<Task> Run)>
         Check.Equal(Prompts.WordLookup, Instruction(TranslationMode.WordLookup));
         Check.Equal(Prompts.Explain, Instruction(TranslationMode.Explain));
         Check.True(Prompts.WordLookup != Prompts.Explain && Prompts.Explain != Prompts.Translate, "instructions differ");
+        return Task.CompletedTask;
+    }),
+    ("voice: setup message asks for Sinhala audio with both transcripts", () =>
+    {
+        var setup = JsonNode.Parse(LiveProtocol.BuildSetup(null))!["setup"]!;
+        Check.Equal("models/" + LiveProtocol.DefaultModel, (string?)setup["model"]);
+        Check.Equal("AUDIO", (string?)setup["generationConfig"]!["responseModalities"]![0]);
+        Check.Equal("si", (string?)setup["generationConfig"]!["translationConfig"]!["targetLanguageCode"]);
+        Check.Equal(false, (bool?)setup["generationConfig"]!["translationConfig"]!["echoTargetLanguage"]);
+        Check.True(setup["inputAudioTranscription"] is JsonObject && setup["outputAudioTranscription"] is JsonObject, "transcripts");
+        Check.Equal("models/my-model", (string?)JsonNode.Parse(LiveProtocol.BuildSetup(" models/my-model "))!["setup"]!["model"]);
+        return Task.CompletedTask;
+    }),
+    ("voice: audio message carries Base64 PCM at 16 kHz", () =>
+    {
+        var msg = JsonNode.Parse(LiveProtocol.BuildAudioMessage(new byte[] { 1, 2, 3, 250 }))!["realtimeInput"]!["audio"]!;
+        Check.Equal(Convert.ToBase64String(new byte[] { 1, 2, 3, 250 }), (string?)msg["data"]);
+        Check.Equal("audio/pcm;rate=16000", (string?)msg["mimeType"]);
+        Check.True(LiveProtocol.BuildUri("a b+c").AbsoluteUri.EndsWith("?key=a%20b%2Bc"), "key escaped in the address");
+        return Task.CompletedTask;
+    }),
+    ("voice: server messages are parsed", () =>
+    {
+        Check.True(LiveProtocol.Parse("""{"setupComplete":{}}""")!.SetupComplete, "setup complete");
+        Check.True(LiveProtocol.Parse("""{"goAway":{"timeLeft":"10s"}}""")!.GoAway, "go away");
+        Check.True(LiveProtocol.Parse("not json") is null, "garbage ignored");
+        var pcm = Convert.ToBase64String(new byte[] { 0, 1, 2, 3 });
+        var msg = LiveProtocol.Parse("{\"serverContent\":{\"inputTranscription\":{\"text\":\"Hello \"},\"outputTranscription\":{\"text\":\"ආයුබෝවන්\"}," +
+                                     "\"modelTurn\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/pcm;rate=24000\",\"data\":\"" + pcm + "\"}}]},\"turnComplete\":true}}")!;
+        Check.Equal("Hello ", msg.InputText);
+        Check.Equal("ආයුබෝවන්", msg.OutputText);
+        Check.Equal(1, msg.Audio.Count);
+        Check.Equal(24000, msg.Audio[0].SampleRate);
+        Check.Equal(4, msg.Audio[0].Pcm.Length);
+        Check.True(msg.TurnComplete && !msg.Interrupted && msg.HasContent, "flags");
+        Check.Equal(24000, LiveProtocol.SampleRateOf("audio/pcm"));
+        Check.Equal(16000, LiveProtocol.SampleRateOf("audio/pcm;rate=16000"));
+        return Task.CompletedTask;
+    }),
+    ("voice: closes are classified as fatal or retryable", () =>
+    {
+        Check.Equal(CloseKind.Key, LiveProtocol.ClassifyClose(1008, "API key not valid. Please pass a valid API key.").Kind);
+        Check.Equal(CloseKind.Model, LiveProtocol.ClassifyClose(1008, "models/x is not found for API version v1beta").Kind);
+        Check.Equal(CloseKind.Quota, LiveProtocol.ClassifyClose(1011, "You exceeded your current quota").Kind);
+        Check.True(LiveProtocol.ClassifyClose(1008, "").Fatal, "policy violation is fatal");
+        var drop = LiveProtocol.ClassifyClose(1006, "");
+        Check.True(!drop.Fatal && drop.Kind == CloseKind.Network, "network drop retries");
+        return Task.CompletedTask;
+    }),
+    ("voice: newer AQ. keys get a clear explanation", () =>
+    {
+        var rejected = LiveProtocol.ClassifyClose(1008, "API key not valid. Please pass a valid API key.");
+        Check.True(LiveProtocol.ExplainKeyRejection(rejected, "AQ.Ab123").Message.Contains("AIza"), "AQ key explained");
+        Check.Equal(rejected, LiveProtocol.ExplainKeyRejection(rejected, "AIzaSy123"));
+        var quota = LiveProtocol.ClassifyClose(1011, "quota exceeded");
+        Check.Equal(quota, LiveProtocol.ExplainKeyRejection(quota, "AQ.Ab123"));
+        return Task.CompletedTask;
+    }),
+    ("voice: downsampler makes 100 ms chunks of 16 kHz mono", () =>
+    {
+        var down = new PcmDownsampler(48000, 2);
+        var chunks = new List<(byte[] Pcm, float Rms)>();
+        down.ChunkReady += (pcm, rms) => chunks.Add((pcm, rms));
+        var stereo = new float[48000 * 2 / 10 * 2];      // 200 ms of 48 kHz stereo at half volume
+        Array.Fill(stereo, 0.5f);
+        down.Write(stereo);
+        Check.Equal(2, chunks.Count);
+        Check.Equal(PcmDownsampler.ChunkSamples * 2, chunks[0].Pcm.Length);
+        Check.Equal((short)16383, BitConverter.ToInt16(chunks[0].Pcm, 0));
+        Check.True(Math.Abs(chunks[0].Rms - 0.5f) < 0.001f, "rms");
+        return Task.CompletedTask;
+    }),
+    ("voice: lag meter uses the smallest backlog in the window", () =>
+    {
+        var lag = new LagMeter();
+        lag.Add(0, 3);
+        lag.Add(1, 0.5);
+        Check.Equal(LagState.Ok, lag.State);
+        lag.Add(7, 5);        // the 0.5 s sample is now older than the window
+        lag.Add(8, 4.2);
+        Check.Equal(LagState.Far, lag.State);
+        Check.Equal("4.0", lag.RoundedSeconds);
+        lag.Add(14, 2);
+        Check.Equal(LagState.Behind, lag.State);
+        return Task.CompletedTask;
+    }),
+    ("voice: transcript closes turns on completion or after quiet", () =>
+    {
+        var t = new Transcript();
+        var now = new DateTime(2026, 1, 1, 9, 0, 0);
+        t.AppendEnglish(" Hello", now);
+        t.AppendSinhala("ආයුබෝවන් ", now);
+        Check.True(!t.Tick(now.AddSeconds(2)), "still live");
+        Check.True(t.Tick(now.AddSeconds(4)), "closed after quiet");
+        Check.Equal("Hello", t.Turns[0].English);
+        Check.True(!t.Turns[0].IsLive, "finished");
+        t.AppendEnglish("Second", now.AddSeconds(5));
+        t.Finish();
+        t.AppendEnglish("   ", now.AddSeconds(6));
+        t.Finish();          // an empty turn is dropped
+        Check.Equal(2, t.Turns.Count);
+        Check.Equal("Hello" + Environment.NewLine + "ආයුබෝවන්" + Environment.NewLine + Environment.NewLine + "Second", t.ToText());
+        return Task.CompletedTask;
+    }),
+    ("voice translator: connects, sends audio only when ready", () =>
+    {
+        var (lt, sessions, _) = VoiceTest.NewTranslator();
+        var statuses = new List<VoiceStatus>();
+        lt.StatusChanged += (s, _) => statuses.Add(s);
+        lt.Start();
+        Check.Equal(1, sessions.Count);
+        Check.True(!lt.SendAudio(new byte[2]), "not ready yet");
+        sessions[0].BecomeReady();
+        Check.True(lt.SendAudio(new byte[2]), "sent");
+        Check.Equal(1, sessions[0].Sent);
+        Check.Equal(VoiceStatus.Live, statuses[^1]);
+        lt.Stop();
+        Check.True(sessions[0].ClosedByUs, "closed on stop");
+        Check.Equal(VoiceStatus.Stopped, statuses[^1]);
+        return Task.CompletedTask;
+    }),
+    ("voice translator: goAway switches to a new session without a gap", () =>
+    {
+        var (lt, sessions, clock) = VoiceTest.NewTranslator();
+        var messages = 0;
+        lt.Message += _ => messages++;
+        lt.Start();
+        sessions[0].BecomeReady();
+        sessions[0].SendGoAway();
+        Check.Equal(2, sessions.Count);
+        lt.SendAudio(new byte[2]);
+        Check.Equal(1, sessions[0].Sent);              // old one still carries audio until the new one is ready
+        sessions[1].BecomeReady();
+        lt.SendAudio(new byte[2]);
+        Check.Equal(1, sessions[1].Sent);
+        Check.Equal(LiveSessionState.Draining, sessions[0].State);
+        sessions[0].SendText("last words");              // the old session's last words still arrive
+        Check.Equal(1, messages);
+        clock.Advance(LiveTranslator.DrainTime);
+        Check.True(sessions[0].ClosedByUs, "old session closed after draining");
+        Check.Equal(VoiceStatus.Live, lt.Status);
+        return Task.CompletedTask;
+    }),
+    ("voice translator: network drops retry with back-off, then give up", () =>
+    {
+        var (lt, sessions, clock) = VoiceTest.NewTranslator();
+        string? error = null;
+        lt.StatusChanged += (s, m) => { if (s == VoiceStatus.Error) error = m; };
+        lt.Start();
+        sessions[0].BecomeReady();
+        for (var i = 1; i <= LiveTranslator.MaxRetries; i++)
+        {
+            sessions[^1].Drop();
+            Check.Equal(VoiceStatus.Reconnecting, lt.Status);
+            clock.Advance(LiveTranslator.RetryDelay(i));
+            Check.Equal(i + 1, sessions.Count);
+        }
+        sessions[^1].Drop();
+        Check.Equal(VoiceStatus.Error, lt.Status);
+        Check.True(!lt.IsRunning && error is not null, "stopped with a message");
+        return Task.CompletedTask;
+    }),
+    ("voice translator: a rejected key stops at once", () =>
+    {
+        var (lt, sessions, clock) = VoiceTest.NewTranslator();
+        string? error = null;
+        lt.StatusChanged += (s, m) => { if (s == VoiceStatus.Error) error = m; };
+        lt.Start();
+        sessions[0].Reject(LiveProtocol.ClassifyClose(1008, "API key not valid"));
+        clock.Advance(TimeSpan.FromSeconds(30));
+        Check.Equal(1, sessions.Count);
+        Check.True(error!.Contains("API key"), "key message");
         return Task.CompletedTask;
     }),
     ("SSE parser: joins text, skips thoughts and blank keep-alives", () =>
@@ -332,5 +505,92 @@ static class Check
         try { await action(); }
         catch (T ex) { return ex; }
         throw new Exception($"Expected {typeof(T).Name}");
+    }
+}
+
+static class VoiceTest
+{
+    public static (LiveTranslator Translator, List<FakeSession> Sessions, ManualClock Clock) NewTranslator()
+    {
+        var sessions = new List<FakeSession>();
+        var clock = new ManualClock();
+        var translator = new LiveTranslator(() =>
+        {
+            var s = new FakeSession();
+            sessions.Add(s);
+            return s;
+        }, clock.Schedule);
+        return (translator, sessions, clock);
+    }
+}
+
+/// <summary>Runs scheduled actions when the test moves time forward.</summary>
+sealed class ManualClock
+{
+    private readonly List<(TimeSpan Due, Action Action)> _pending = new();
+    private TimeSpan _now;
+
+    public IDisposable? Schedule(TimeSpan delay, Action action)
+    {
+        _pending.Add((_now + delay, action));
+        return null;
+    }
+
+    public void Advance(TimeSpan by)
+    {
+        _now += by;
+        foreach (var item in _pending.Where(p => p.Due <= _now).ToList())
+        {
+            _pending.Remove(item);
+            item.Action();
+        }
+    }
+}
+
+/// <summary>A Live session the test drives by hand.</summary>
+sealed class FakeSession : ILiveSession
+{
+    public LiveSessionState State { get; private set; } = LiveSessionState.Connecting;
+    public int Sent { get; private set; }
+    public bool ClosedByUs { get; private set; }
+
+    public event Action<ILiveSession>? Ready;
+    public event Action<ILiveSession>? GoingAway;
+    public event Action<ILiveSession, LiveMessage>? Message;
+    public event Action<ILiveSession, CloseInfo>? Closed;
+
+    public void Start() { }
+
+    public bool TrySendAudio(byte[] pcm16k)
+    {
+        if (State != LiveSessionState.Ready) return false;
+        Sent++;
+        return true;
+    }
+
+    public void BeginDrain() { if (State == LiveSessionState.Ready) State = LiveSessionState.Draining; }
+
+    public void Close(string why)
+    {
+        State = LiveSessionState.Closed;
+        ClosedByUs = true;
+    }
+
+    public void BecomeReady()
+    {
+        State = LiveSessionState.Ready;
+        Ready?.Invoke(this);
+    }
+
+    public void SendGoAway() => GoingAway?.Invoke(this);
+
+    public void SendText(string sinhala) => Message?.Invoke(this, new LiveMessage { OutputText = sinhala });
+
+    public void Drop() => Reject(new CloseInfo(false, CloseKind.Network, ""));
+
+    public void Reject(CloseInfo info)
+    {
+        State = LiveSessionState.Closed;
+        Closed?.Invoke(this, info);
     }
 }

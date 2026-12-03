@@ -6,6 +6,7 @@
         Background="White" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource InkBrush}"
         UseLayoutRounding="True">
 
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="36,32,36,28">
 
         <!-- Heading -->
@@ -15,9 +16,9 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="Read any English text in Sinhala" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="English to Sinhala, on screen and out loud" FontSize="22" FontWeight="SemiBold" />
                 <TextBlock Margin="0,4,0,0" FontSize="14" Foreground="{StaticResource QuietInkBrush}" TextWrapping="Wrap">
-                    <Run x:Name="IntroText" Text="Press Ctrl+Shift+T, drag a box, and the translation appears. First, connect a free Gemini key." />
+                    <Run x:Name="IntroText" Text="Press Ctrl+Shift+T, drag a box and read it in Sinhala, or hear lectures and videos in Sinhala. First, connect a free Gemini key." />
                 </TextBlock>
             </StackPanel>
         </DockPanel>
@@ -76,6 +77,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Label Target="{Binding ElementName=HotkeyBox}" Content="_Shortcut" Padding="0" VerticalAlignment="Center" FontSize="13"
                    Foreground="{StaticResource QuietInkBrush}" Margin="0,0,12,0" />
@@ -90,19 +92,45 @@
                       VerticalContentAlignment="Center"
                       SelectionChanged="OnModelChanged" LostKeyboardFocus="OnModelEdited"
                       ToolTip="Flash-Lite is fastest. A full Flash model may give more natural Sinhala." />
-            <CheckBox x:Name="ShowEnglishBox" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,14,0,0" FontSize="13"
+            <Label Grid.Row="3" Target="{Binding ElementName=VoiceModelBox}" Content="_Voice model" Padding="0" VerticalAlignment="Center" FontSize="13"
+                   Foreground="{StaticResource QuietInkBrush}" Margin="0,10,12,0" />
+            <ComboBox x:Name="VoiceModelBox" Grid.Row="3" Grid.Column="1" Height="32" Margin="0,10,0,0" IsEditable="True" FontSize="13"
+                      VerticalContentAlignment="Center" LostKeyboardFocus="OnVoiceModelEdited" SelectionChanged="OnVoiceModelChanged"
+                      ToolTip="The Gemini Live model used for Sinhala voice. Change it only if Google renames the model." />
+            <CheckBox x:Name="ShowEnglishBox" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,14,0,0" FontSize="13"
                       Content="Show the English text above the translation by default"
                       Checked="OnShowEnglishChanged" Unchecked="OnShowEnglishChanged" />
-            <CheckBox x:Name="StartupBox" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,10,0,0" FontSize="13"
+            <CheckBox x:Name="StartupBox" Grid.Row="5" Grid.ColumnSpan="2" Margin="0,10,0,0" FontSize="13"
                       Content="Start automatically when I sign in to Windows"
                       Click="OnStartupClick" />
         </Grid>
 
+        <!-- Optional key just for Sinhala voice -->
+        <Border BorderBrush="#E6E0D9" BorderThickness="1" CornerRadius="10" Padding="20,14" Margin="0,0,0,14">
+            <StackPanel>
+                <Label Target="{Binding ElementName=VoiceKeyBox}" Padding="0" FontSize="13.5" FontWeight="SemiBold" Content="Voice _key (optional)" />
+                <TextBlock x:Name="VoiceKeyHelp" FontSize="12.5" Foreground="{StaticResource QuietInkBrush}" TextWrapping="Wrap" Margin="0,3,0,0" LineHeight="18"
+                           Text="Only needed if Sinhala voice says your key isn't accepted. Google's newer keys (starting &quot;AQ.&quot;) don't work for live voice yet; a key starting &quot;AIza&quot; does." />
+                <DockPanel Margin="0,10,0,0">
+                    <Button x:Name="VoiceKeyClearButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Height="36" Margin="8,0,0,0"
+                            Content="Remove" Click="OnVoiceKeyClearClick" Visibility="Collapsed" />
+                    <Button x:Name="VoiceKeyTestButton" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Height="36" Margin="8,0,0,0"
+                            Content="Test and save" Click="OnVoiceKeyTestClick" />
+                    <Border BorderBrush="#CFC7BE" BorderThickness="1" CornerRadius="8" Height="36" Padding="10,0">
+                        <PasswordBox x:Name="VoiceKeyBox" BorderThickness="0" VerticalContentAlignment="Center" FontSize="13.5"
+                                     Background="Transparent" AutomationProperties.Name="Voice key" />
+                    </Border>
+                </DockPanel>
+                <TextBlock x:Name="VoiceKeyStatus" Visibility="Collapsed" Margin="0,8,0,0" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
         <!-- Privacy note -->
         <Border Background="{StaticResource NoteBackgroundBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,22">
             <TextBlock FontSize="12.5" Foreground="{StaticResource NoteInkBrush}" TextWrapping="Wrap" LineHeight="18">
-                Your key is stored encrypted on this PC and sent only to Google. On Gemini's free tier, Google may use
-                submitted text to improve its products, so avoid confidential documents.
+                Your keys are stored encrypted on this PC and sent only to Google. The text you translate, and the sound
+                you send to Sinhala voice, go to Google's Gemini. On the free tier Google may use them to improve its
+                products, so avoid confidential material.
             </TextBlock>
         </Border>
 
@@ -111,4 +139,5 @@
                     Click="OnDoneClick" IsEnabled="False" />
         </DockPanel>
     </StackPanel>
+    </ScrollViewer>
 </Window>

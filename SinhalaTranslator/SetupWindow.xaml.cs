@@ -26,6 +26,7 @@ public partial class SetupWindow : Window
     public SetupWindow(AppSettings settings, GeminiClient gemini, HotkeyChoice hotkey, Func<HotkeyChoice, bool> changeHotkey)
     {
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height - 24;   // scroll instead of running off small screens
         _settings = settings;
         _gemini = gemini;
         _hotkey = hotkey;
@@ -49,6 +50,9 @@ public partial class SetupWindow : Window
         foreach (var model in GeminiClient.PreferredModels) ModelBox.Items.Add(model);
         ModelBox.Text = string.IsNullOrWhiteSpace(settings.Model) ? GeminiClient.PreferredModels[0] : settings.Model;
         ShowEnglishBox.IsChecked = settings.ShowEnglishByDefault;
+        ShowVoiceKey();
+        VoiceModelBox.Items.Add(Core.Voice.LiveProtocol.DefaultModel);
+        VoiceModelBox.Text = Core.Voice.LiveProtocol.NormalizeModel(settings.VoiceModel);
 
         Loaded += async (_, _) =>
         {
@@ -149,6 +153,27 @@ public partial class SetupWindow : Window
     private string? CurrentModelText() =>
         string.IsNullOrWhiteSpace(ModelBox.Text) ? _settings.Model : ModelBox.Text.Trim();
 
+    private void OnVoiceModelChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || VoiceModelBox.SelectedItem is not string model) return;
+        SaveVoiceModel(model);
+    }
+
+    private void OnVoiceModelEdited(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (_loading) return;
+        SaveVoiceModel(VoiceModelBox.Text);
+    }
+
+    private void SaveVoiceModel(string? text)
+    {
+        var model = Core.Voice.LiveProtocol.NormalizeModel(text);
+        var stored = model == Core.Voice.LiveProtocol.DefaultModel ? null : model;
+        if (stored == _settings.VoiceModel) return;
+        _settings.VoiceModel = stored;
+        SettingsStore.Save(_settings);
+    }
+
     private void OnShowEnglishChanged(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
@@ -177,7 +202,7 @@ public partial class SetupWindow : Window
     }
 
     private void UpdateIntro() =>
-        IntroText.Text = $"Press {_hotkey.Name}, drag a box, and the translation appears. First, connect a free Gemini key.";
+        IntroText.Text = $"Press {_hotkey.Name}, drag a box and read it in Sinhala, or hear lectures and videos in Sinhala. First, connect a free Gemini key.";
 
     private async void OnStartupClick(object sender, RoutedEventArgs e)
     {
@@ -197,7 +222,72 @@ public partial class SetupWindow : Window
     private void OnDoneClick(object sender, RoutedEventArgs e)
     {
         SaveModel(CurrentModelText());
+        SaveVoiceModel(VoiceModelBox.Text);
         Close();
+    }
+
+    private void ShowVoiceKey()
+    {
+        var masked = _settings.MaskedVoiceKey;
+        VoiceKeyClearButton.Visibility = masked is null ? Visibility.Collapsed : Visibility.Visible;
+        if (masked is not null) ShowVoiceKeyStatus($"Saved voice key: {masked}.", null);
+    }
+
+    private async void OnVoiceKeyTestClick(object sender, RoutedEventArgs e)
+    {
+        var key = VoiceKeyBox.Password.Trim();
+        if (key.Length == 0)
+        {
+            ShowVoiceKeyStatus("Paste the key first.", false);
+            return;
+        }
+
+        VoiceKeyTestButton.IsEnabled = false;
+        VoiceKeyTestButton.Content = "Checking…";
+        ShowVoiceKeyStatus("Checking the key with Google's live voice service…", null);
+        try
+        {
+            var problem = await Core.Voice.LiveSession.TestAsync(key, _settings.VoiceModel);
+            if (problem is null || !problem.Fatal)
+            {
+                _settings.VoiceApiKey = key;
+                SettingsStore.Save(_settings);
+                VoiceKeyBox.Clear();
+                ShowVoiceKey();
+                ShowVoiceKeyStatus(problem is null
+                    ? $"✓  Saved. Sinhala voice will use {_settings.MaskedVoiceKey}."
+                    : $"Saved, but Google couldn't be reached to check it. {problem.Message}", problem is null ? true : null);
+            }
+            else
+            {
+                ShowVoiceKeyStatus(Core.Voice.LiveProtocol.ExplainKeyRejection(problem, key).Message, false);
+            }
+        }
+        finally
+        {
+            VoiceKeyTestButton.IsEnabled = true;
+            VoiceKeyTestButton.Content = "Test and save";
+        }
+    }
+
+    private void OnVoiceKeyClearClick(object sender, RoutedEventArgs e)
+    {
+        _settings.VoiceApiKey = null;
+        SettingsStore.Save(_settings);
+        ShowVoiceKey();
+        ShowVoiceKeyStatus("Removed. Sinhala voice will use your main key.", null);
+    }
+
+    private void ShowVoiceKeyStatus(string text, bool? success)
+    {
+        VoiceKeyStatus.Text = text;
+        VoiceKeyStatus.Foreground = (System.Windows.Media.Brush)FindResource(success switch
+        {
+            true => "SuccessBrush",
+            false => "WarningBrush",
+            null => "QuietInkBrush",
+        });
+        VoiceKeyStatus.Visibility = Visibility.Visible;
     }
 
     private void ShowStatus(string text, bool? success)

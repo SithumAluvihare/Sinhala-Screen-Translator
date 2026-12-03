@@ -14,7 +14,7 @@
     <RootNamespace>SinhalaTranslator</RootNamespace>
     <AssemblyName>SinhalaTranslator</AssemblyName>
     <Product>Sinhala Screen Translator</Product>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
   </PropertyGroup>
 
   <!-- WPF and WinForms both define Point, Size, Application and more; keep WinForms names fully qualified. -->
@@ -27,6 +27,9 @@
   <ItemGroup>
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
   </ItemGroup>
 
 </Project>

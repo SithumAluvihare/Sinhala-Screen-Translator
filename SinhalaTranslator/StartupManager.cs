@@ -15,6 +15,25 @@ public static class StartupManager
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "SinhalaScreenTranslator";
 
+    private const string BackgroundArg = "--background";
+
+    /// <summary>
+    /// True when Windows started the app at sign-in, so it should wait in the tray instead of opening the dashboard.
+    /// </summary>
+    public static bool WasStartedAtSignIn(string[] args)
+    {
+        if (args.Any(a => string.Equals(a, BackgroundArg, StringComparison.OrdinalIgnoreCase))) return true;
+        if (!IsPackaged) return false;
+        try
+        {
+            return AppInstance.GetActivatedEventArgs()?.Kind == Windows.ApplicationModel.Activation.ActivationKind.StartupTask;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     /// <summary>True when the app was installed as a package (Microsoft Store / MSIX).</summary>
     public static bool IsPackaged { get; } = DetectPackaged();
 
@@ -62,7 +81,7 @@ public static class StartupManager
             {
                 var exe = Environment.ProcessPath;
                 if (string.IsNullOrEmpty(exe)) return false;
-                key.SetValue(RunValue, $"\"{exe}\"");
+                key.SetValue(RunValue, $"\"{exe}\" {BackgroundArg}");
                 return true;
             }
             key.DeleteValue(RunValue, throwOnMissingValue: false);
