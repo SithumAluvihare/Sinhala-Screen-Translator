@@ -4,7 +4,7 @@ Copy these into the Store listing page in Partner Center. Edit freely; this is a
 
 ## Product name
 
-Sinhala Screen Translator
+Sinhala Studio - Text and voice translator
 
 ## Short description (shown in search results)
 
@@ -12,7 +12,7 @@ Read any English text on your screen in Sinhala, and hear lectures, videos and o
 
 ## Description
 
-Studying from English textbooks, PDFs, lecture slides or videos? Sinhala Screen Translator puts everything in Sinhala, without copying, pasting or switching apps.
+Studying from English textbooks, PDFs, lecture slides or videos? Sinhala Studio puts everything in Sinhala, without copying, pasting or switching apps.
 
 TRANSLATE SCREEN TEXT
 Press Ctrl+Shift+T, drag a box around the text, and the Sinhala translation appears right beside it. It reads the screen itself, so it works in PDF readers, browsers, Word, PowerPoint, e-books, scanned pages and even pictures of text.
@@ -32,7 +32,7 @@ FAST AND OUT OF THE WAY
 • Choose your own shortcut, and start the app with Windows if you like.
 
 FREE TO USE
-The app is free. It uses Google Gemini with your own free API key. The first-run screen walks you through getting one in about a minute. No payment card is needed.
+The app is free, with no ads. If it helps you, you can leave an optional tip from inside the app. It uses Google Gemini with your own free API key. The first-run screen walks you through getting one in about a minute. No payment card is needed.
 
 PRIVATE BY DESIGN
 No accounts, no ads, no tracking. Screenshots never leave your PC. Only the text you select, and the sound you choose to translate, are sent to Google. Your key is stored encrypted on your PC.
@@ -41,10 +41,12 @@ Requires Windows 10 (version 2004 or later) or Windows 11, an internet connectio
 
 ## What's new in this version
 
-Version 2.0
+Version 2.0: Sinhala Screen Translator is now Sinhala Studio.
 • New Sinhala voice: hear videos, online classes and lectures in Sinhala as they play, from your computer's sound or your microphone, with a live English and Sinhala transcript.
 • New dashboard: switch between screen translation and Sinhala voice, see today's count and reopen recent translations.
 • Click the tray icon to open the dashboard.
+• The app tells you when a new version is ready.
+• New Support button: leave an optional tip or rate the app.
 
 ## Product features (up to 20, one per line)
 
@@ -70,7 +72,7 @@ Education (subcategory: Language) or Productivity
 
 Draft only. Please read and correct it before using it; you will write better Sinhala than this.
 
-ඉංග්‍රීසි පෙළපොත්, PDF, දේශන සටහන් හෝ වීඩියෝ තේරුම් ගැනීමට අපහසුද? Sinhala Screen Translator මගින් ඔබේ තිරයේ ඇති ඕනෑම ඉංග්‍රීසි පාඨයක් සිංහලෙන් කියවිය හැකිය, ඉංග්‍රීසි කතාව සිංහලෙන් ඇසිය හැකිය.
+ඉංග්‍රීසි පෙළපොත්, PDF, දේශන සටහන් හෝ වීඩියෝ තේරුම් ගැනීමට අපහසුද? Sinhala Studio මගින් ඔබේ තිරයේ ඇති ඕනෑම ඉංග්‍රීසි පාඨයක් සිංහලෙන් කියවිය හැකිය, ඉංග්‍රීසි කතාව සිංහලෙන් ඇසිය හැකිය.
 
 Ctrl+Shift+T ඔබා, පාඨය වටා කොටුවක් අඳින්න. සිංහල පරිවර්තනය ඒ අසලම දිස්වේ.
 

@@ -47,8 +47,8 @@ public partial class App : Application
             }
             catch (WaitHandleCannotBeOpenedException)
             {
-                MessageBox.Show("Sinhala Screen Translator is already running. Look for its icon in the system tray.",
-                    "Sinhala Screen Translator", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"{AppInfo.Name} is already running. Look for its icon in the system tray.",
+                    AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
             }
             Shutdown();
             return;
@@ -57,7 +57,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show("Something went wrong:\n\n" + args.Exception.Message, "Sinhala Screen Translator",
+            MessageBox.Show("Something went wrong:\n\n" + args.Exception.Message, AppInfo.Name,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             args.Handled = true;
         };
@@ -74,6 +74,11 @@ public partial class App : Application
         _dashboard.TranslateRequested += async (_, _) => await StartTranslationAsync(fromDashboard: true);
         _dashboard.SettingsRequested += (_, _) => ShowSetup();
         _dashboard.VoiceRunningChanged += (_, running) => _tray?.SetVoiceRunning(running);
+        _dashboard.UpdateAvailable += (_, _) =>
+        {
+            if (_dashboard is not { IsVisible: true })
+                _tray?.ShowNotification($"{AppInfo.Name} update available", "Click to open the app and update.");
+        };
 
         _tray = new TrayIcon();
         _tray.OpenRequested += (_, _) => _dashboard.ShowAndActivate();
@@ -103,7 +108,7 @@ public partial class App : Application
         }
         else if (background && _hotkeyOk)
         {
-            _tray.ShowNotification("Sinhala Screen Translator is running", HowToStart);
+            _tray.ShowNotification($"{AppInfo.Name} is running", HowToStart);
         }
 
         if (!_hotkeyOk)

@@ -44,7 +44,7 @@ public partial class SetupWindow : Window
             SavedKeyText.Visibility = Visibility.Visible;
             DoneButton.IsEnabled = true;
             DoneButton.Content = "Done";
-            Title = "Sinhala Screen Translator · Settings";
+            Title = $"{AppInfo.Name} · Settings";
         }
 
         foreach (var model in GeminiClient.PreferredModels) ModelBox.Items.Add(model);

@@ -1,4 +1,4 @@
-# Builds the Microsoft Store package (.msix) for Sinhala Screen Translator.
+# Builds the Microsoft Store package (.msix) for Sinhala Studio.
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
 #   powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1 -Version 2.0.1
@@ -86,7 +86,7 @@ Invoke-Tool 'dotnet' @(
 
 # ---- pack ---------------------------------------------------------------------------------
 Write-Host "`n== Packing" -ForegroundColor Cyan
-$msix = Join-Path $out "SinhalaScreenTranslator_${fullVersion}_x64.msix"
+$msix = Join-Path $out "SinhalaStudio_${fullVersion}_x64.msix"
 Invoke-Tool $makeappx.FullName @('pack', '/d', $layout, '/p', $msix, '/o')
 
 $sizeMb = [Math]::Round((Get-Item $msix).Length / 1MB, 1)
@@ -96,7 +96,7 @@ Write-Host "  $msix"
 if ($Install) {
     Write-Host "`n== Installing on this PC for a test run" -ForegroundColor Cyan
     Add-AppxPackage -Register (Join-Path $layout 'AppxManifest.xml')
-    Write-Host "Installed. Find 'Sinhala Screen Translator' in the Start menu. Uninstall it from there when you're done."
+    Write-Host "Installed. Find 'Sinhala Studio' in the Start menu. Uninstall it from there when you're done."
 }
 elseif ($isPlaceholder) {
     Write-Host "`nNext: fill in packaging\store-identity.json, then run this script again. See packaging\PUBLISHING.md."

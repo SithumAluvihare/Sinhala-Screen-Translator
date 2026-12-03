@@ -1,8 +1,8 @@
-# Privacy Policy for Sinhala Screen Translator
+# Privacy Policy for Sinhala Studio
 
-_Last updated: 3 December 2026_
+_Last updated: 4 December 2026_
 
-Sinhala Screen Translator is a Windows app with two features: it reads English text you select on your screen and shows it in Sinhala, and it listens to English speech (your computer's sound or your microphone) and speaks it back in Sinhala. This page explains what happens to your data.
+Sinhala Studio (Sinhala Studio - Text and voice translator) is a Windows app with two features: it reads English text you select on your screen and shows it in Sinhala, and it listens to English speech (your computer's sound or your microphone) and speaks it back in Sinhala. This page explains what happens to your data.
 
 ## The short version
 
@@ -22,6 +22,8 @@ Sinhala Screen Translator is a Windows app with two features: it reads English t
 **Google's handling.** Google's handling of the text and sound you send is covered by the [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). On Gemini's free tier, Google may use what you submit to improve its products, so do not translate confidential or personal material with a free key.
 
 **Your Gemini API keys.** Your key, and the optional separate key for Sinhala voice, are stored on your PC only, encrypted with Windows Data Protection so that only your Windows account can read them. They are sent only to Google, as part of each request.
+
+**Tips and updates.** If you choose to give a tip, the purchase is handled entirely by the Microsoft Store; the app and the developer never see your payment details. The app asks the Microsoft Store whether a newer version is available, which sends no personal information.
 
 **Settings, recent translations and transcripts.** Your settings (shortcut, models, options) and the number of translations you made today are stored in a file on your PC. The text of your recent translations and the voice transcript are kept in memory only and are erased when the app closes, unless you choose to copy the transcript or save it as a text file yourself.
 

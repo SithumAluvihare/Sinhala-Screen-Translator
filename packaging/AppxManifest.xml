@@ -13,7 +13,7 @@
   <Identity Name="{{IdentityName}}" Publisher="{{Publisher}}" Version="{{Version}}" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Sinhala Screen Translator</DisplayName>
+    <DisplayName>Sinhala Studio - Text and voice translator</DisplayName>
     <PublisherDisplayName>{{PublisherDisplayName}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -29,7 +29,7 @@
   <Applications>
     <Application Id="App" Executable="SinhalaTranslator.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Sinhala Screen Translator"
+        DisplayName="Sinhala Studio"
         Description="Read English text on screen in Sinhala, and hear lectures and videos in Sinhala."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -40,7 +40,7 @@
       <Extensions>
         <!-- Off until the user ticks "Start automatically" in Settings. TaskId must match StartupManager.cs. -->
         <desktop:Extension Category="windows.startupTask" Executable="SinhalaTranslator.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="SinhalaTranslatorStartup" Enabled="false" DisplayName="Sinhala Screen Translator" />
+          <desktop:StartupTask TaskId="SinhalaTranslatorStartup" Enabled="false" DisplayName="Sinhala Studio" />
         </desktop:Extension>
       </Extensions>
     </Application>

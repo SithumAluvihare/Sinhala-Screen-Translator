@@ -1,4 +1,4 @@
-# Sinhala Screen Translator
+# Sinhala Studio – Text and voice translator
 
 **Get it:** [Microsoft Store](https://apps.microsoft.com/detail/9NN5N1CMMW77) · **Website:** https://sithumaluvihare.github.io/Sinhala-Screen-Translator/
 
@@ -64,6 +64,12 @@ The dashboard counts today's translations and lists recent ones; click one to re
 With **Computer sound**, other apps (YouTube, Zoom...) are turned down while the Sinhala voice speaks and come back up when it stops, so the translation is easy to hear. **English while Sinhala speaks** sets how quiet they go (20% by default; drag it to the right end to never lower them). The recording is boosted by the same amount, so Gemini still hears the English clearly. The original volumes are saved first, so if the app ever closes unexpectedly while apps are turned down, they're turned back up the next time it starts.
 
 If the translation falls behind, the dashboard says by how much. Slowing a video to 0.75× lets it catch up.
+
+### Updates and support
+
+When the Microsoft Store has a newer version, a banner on the dashboard offers **Update now** (and the tray shows a notice if the dashboard is closed). After an update, a one-time banner says what's new.
+
+**Support** in the dashboard's bottom bar lets students leave an optional tip through the Microsoft Store, or rate the app. Tips are add-ons set up in Partner Center (see [packaging/PUBLISHING.md](packaging/PUBLISHING.md)); they unlock nothing.
 
 ### Settings
 

@@ -10,7 +10,7 @@ Everything the Store needs from this project is prepared. The steps below are th
 ## 2. Reserve the app name
 
 1. In Partner Center choose **Apps and games > New product > MSIX or PWA app**.
-2. Reserve the name **Sinhala Screen Translator** (or another name if it is taken; then also change the two `DisplayName` values in `AppxManifest.xml`).
+2. Reserve the name **Sinhala Studio - Text and voice translator** (or another name if it is taken; then also change the two `DisplayName` values in `AppxManifest.xml`).
 
 ## 3. Copy your identity values into the project
 
@@ -29,7 +29,7 @@ Everything the Store needs from this project is prepared. The steps below are th
 powershell -ExecutionPolicy Bypass -File packaging\build-msix.ps1
 ```
 
-This creates `packaging\out\SinhalaScreenTranslator_2.0.0.0_x64.msix` (about 87 MB; it includes .NET so students need nothing else installed). It is unsigned on purpose: the Store signs it.
+This creates `packaging\out\SinhalaStudio_2.0.0.0_x64.msix` (about 87 MB; it includes .NET so students need nothing else installed). It is unsigned on purpose: the Store signs it.
 
 For each later update, raise the version: `-Version 2.0.1`, `-Version 2.1.0`, and so on. The Store refuses a version it has already seen.
 
@@ -102,3 +102,31 @@ Click **Submit to the Store**. Certification usually takes one to three working 
 4. Under **Store listings**, paste the updated description, features and "What's new in this version" from [store-listing/listing.md](store-listing/listing.md). Add screenshots of the new dashboard and Sinhala voice.
 5. If Partner Center asks again why the app needs `runFullTrust`, mention that it also records computer sound or the microphone, only while Sinhala voice is running.
 6. Paste the updated **Notes for certification** from `listing.md` and submit.
+
+## Renaming the app to "Sinhala Studio - Text and voice translator"
+
+1. In Partner Center, open the app, go to **Product management > Manage product names**, and reserve **Sinhala Studio - Text and voice translator**. The Store link and your existing users stay the same.
+2. The package already uses that name (`Package/Properties/DisplayName` in `AppxManifest.xml`). The Start menu shows the short name **Sinhala Studio**. If Partner Center says the display name doesn't match a reserved name, set the `DisplayName` under `uap:VisualElements` to the full name as well and build again.
+3. In the submission's **Store listings**, choose the new name in the **Product name** list and upload the new poster and box art from `store-listing` (they now show the new name).
+4. The old name can be released later under **Manage product names**, once the update is live.
+
+## Setting up tips (the Support button)
+
+The app lists every consumable add-on of the app as a tip, cheapest first, and shows nothing to buy until you create some.
+
+1. In Partner Center, open the app and choose **Add-ons > Create a new add-on**.
+2. Choose **Developer-managed consumable**. Give it a product ID such as `tip_small`.
+3. In the add-on's submission:
+   - **Pricing and availability:** pick a price tier (for example USD 0.99). Repeat for `tip_medium` (2.99) and `tip_large` (4.99) if you want three choices.
+   - **Properties:** content type **Software as service** is fine; it unlocks nothing.
+   - **Store listings:** the title is what students see on the button, for example **Small tip – buy me a tea**, **Medium tip** and **Big tip**. Add a one-line description: "An optional tip to support Sinhala Studio. It doesn't unlock anything."
+4. Submit each add-on. They go through certification like the app; once live, they appear in the Support window automatically, with no app update needed.
+
+Microsoft keeps its store fee and pays the rest with your app income (Sri Lanka is supported for bank payouts; the minimum payout is USD 50).
+
+## Telling existing users about an update
+
+- **The Store updates apps automatically** for most users, usually within a day or two of the update going live.
+- **From version 2.0 on,** the app checks the Store at start-up and every six hours, and shows an **Update now** banner (and a tray notice when the window is closed) when a newer version is ready.
+- **After updating,** existing users see a one-time "New in 2.0: Sinhala voice" banner on the dashboard.
+- **Version 1.0 has no update check,** so users who turned off automatic updates won't be told inside the app. Reach them through the website, social media, or the "What's new in this version" text on the Store page.

@@ -25,6 +25,9 @@ public sealed class AppSettings
 
     // ---- dashboard
 
+    /// <summary>The app version whose "what's new" message the student has seen, for example "2.0".</summary>
+    public string? LastSeenVersion { get; set; }
+
     /// <summary>"translate" or "voice": the mode the dashboard opens on.</summary>
     public string? LastMode { get; set; }
 

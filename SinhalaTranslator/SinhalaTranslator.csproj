@@ -13,7 +13,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <RootNamespace>SinhalaTranslator</RootNamespace>
     <AssemblyName>SinhalaTranslator</AssemblyName>
-    <Product>Sinhala Screen Translator</Product>
+    <Product>Sinhala Studio</Product>
     <Version>2.0.0</Version>
   </PropertyGroup>
 

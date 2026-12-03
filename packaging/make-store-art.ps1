@@ -71,9 +71,9 @@ function Save-Art([string]$name, [int]$width, [int]$height) {
     $glyphFont.Dispose(); $format.Dispose(); $glyphBrush.Dispose()
 
     $textTop = $top + $side + 9 * $u
-    Add-Text $g 'Sinhala Screen' 'Segoe UI Semibold' (8.6 * $u) ([System.Drawing.FontStyle]::Regular) ([System.Drawing.Color]::White) $cx $textTop $width
-    Add-Text $g 'Translator' 'Segoe UI Semibold' (8.6 * $u) ([System.Drawing.FontStyle]::Regular) ([System.Drawing.Color]::White) $cx ($textTop + 10.4 * $u) $width
-    Add-Text $g ("English  " + [char]0x2192 + "  $sinhala") 'Nirmala UI' (5.2 * $u) ([System.Drawing.FontStyle]::Regular) $mint $cx ($textTop + 23.5 * $u) $width
+    Add-Text $g 'Sinhala Studio' 'Segoe UI Semibold' (8.6 * $u) ([System.Drawing.FontStyle]::Regular) ([System.Drawing.Color]::White) $cx $textTop $width
+    Add-Text $g 'Text and voice translator' 'Segoe UI' (5.6 * $u) ([System.Drawing.FontStyle]::Regular) ([System.Drawing.Color]::White) $cx ($textTop + 11.2 * $u) $width
+    Add-Text $g ("English  " + [char]0x2192 + "  $sinhala") 'Nirmala UI' (5.2 * $u) ([System.Drawing.FontStyle]::Regular) $mint $cx ($textTop + 20.5 * $u) $width
 
     $g.Dispose()
     $bitmap.Save((Join-Path $out $name), [System.Drawing.Imaging.ImageFormat]::Png)

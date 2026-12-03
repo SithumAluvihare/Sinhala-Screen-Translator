@@ -30,6 +30,13 @@ public partial class DashboardWindow : Window
     public event EventHandler? TranslateRequested;
     public event EventHandler? SettingsRequested;
 
+    /// <summary>The Store has a newer version (the tray shows a notice when the window is hidden).</summary>
+    public event EventHandler? UpdateAvailable;
+
+    private enum BannerKind { None, Update, WhatsNew }
+    private BannerKind _banner;
+    private readonly System.Windows.Threading.DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
+
     /// <summary>Sinhala voice started or stopped (the tray menu follows it).</summary>
     public event EventHandler<bool>? VoiceRunningChanged;
 
@@ -65,8 +72,82 @@ public partial class DashboardWindow : Window
 
         RefreshStats();
         RefreshKeyStatus();
+        ShowWhatsNewIfUpdated();
+        _updateTimer.Tick += async (_, _) => await CheckForUpdateAsync();
+        _updateTimer.Start();
+        _ = CheckForUpdateSoonAsync();
         _loading = false;
     }
+
+    // ---------------------------------------------------------------- update and what's new banner
+
+    /// <summary>Once after the app is updated: tell students what's new. New installs skip it.</summary>
+    private void ShowWhatsNewIfUpdated()
+    {
+        if (_settings.LastSeenVersion == AppInfo.Version) return;
+        var upgraded = _settings.ApiKey is not null;   // a saved key means they used an earlier version
+        if (!upgraded)
+        {
+            MarkVersionSeen();
+            return;
+        }
+        ShowBanner(BannerKind.WhatsNew,
+            $"New in {AppInfo.Name} {AppInfo.Version}: Sinhala voice",
+            "Hear YouTube, Zoom, Teams and recorded lectures in Sinhala as they play, with a live transcript.",
+            "Try it");
+    }
+
+    private async Task CheckForUpdateSoonAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(8));   // let the app finish starting first
+        await CheckForUpdateAsync();
+    }
+
+    private async Task CheckForUpdateAsync()
+    {
+        if (_banner == BannerKind.Update || !await StoreService.IsUpdateAvailableAsync()) return;
+        ShowBanner(BannerKind.Update,
+            $"A new version of {AppInfo.Name} is ready",
+            "Update now to get the latest features and fixes. The app restarts when it's done.",
+            "Update now");
+        UpdateAvailable?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ShowBanner(BannerKind kind, string title, string text, string action)
+    {
+        _banner = kind;
+        BannerTitle.Text = title;
+        BannerText.Text = text;
+        BannerAction.Content = action;
+        Banner.Visibility = Visibility.Visible;
+    }
+
+    private async void OnBannerActionClick(object sender, RoutedEventArgs e)
+    {
+        var kind = _banner;
+        HideBanner();
+        if (kind == BannerKind.Update) await StoreService.InstallUpdateAsync(this);
+        else if (kind == BannerKind.WhatsNew) VoiceTab.IsChecked = true;
+    }
+
+    private void OnBannerCloseClick(object sender, RoutedEventArgs e) => HideBanner();
+
+    private void HideBanner()
+    {
+        if (_banner == BannerKind.WhatsNew) MarkVersionSeen();
+        _banner = BannerKind.None;
+        Banner.Visibility = Visibility.Collapsed;
+    }
+
+    private void MarkVersionSeen()
+    {
+        _settings.LastSeenVersion = AppInfo.Version;
+        try { SettingsStore.Save(_settings); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* shown again next time */ }
+    }
+
+    private void OnSupportClick(object sender, RoutedEventArgs e) =>
+        new SupportWindow { Owner = this }.ShowDialog();
 
     // ---------------------------------------------------------------- called by the app
 

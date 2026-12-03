@@ -18,7 +18,7 @@ public sealed class TrayIcon : IDisposable
     public TrayIcon()
     {
         var menu = new WinForms.ContextMenuStrip();
-        var open = menu.Items.Add("Open Sinhala Screen Translator", null, (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty));
+        var open = menu.Items.Add($"Open {AppInfo.Name}", null, (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty));
         open.Font = new System.Drawing.Font(open.Font, System.Drawing.FontStyle.Bold);
         menu.Items.Add(new WinForms.ToolStripSeparator());
         _translateItem = menu.Items.Add("Translate a region", null, (_, _) => TranslateRequested?.Invoke(this, EventArgs.Empty));
@@ -30,7 +30,7 @@ public sealed class TrayIcon : IDisposable
         _icon = new WinForms.NotifyIcon
         {
             Icon = AppIcon.TrayIcon,
-            Text = "Sinhala Screen Translator",
+            Text = AppInfo.Name,
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -46,7 +46,7 @@ public sealed class TrayIcon : IDisposable
     public void SetHotkey(string? name)
     {
         _translateItem.Text = name is null ? "Translate a region" : $"Translate a region   {name}";
-        _icon.Text = name is null ? "Sinhala Screen Translator" : $"Sinhala Screen Translator ({name})";
+        _icon.Text = name is null ? AppInfo.Name : $"{AppInfo.Name} ({name})";
     }
 
     public void SetVoiceRunning(bool running) =>
